@@ -1,0 +1,13 @@
+# Local login for the Banco Central API (use credentials_template.py as the format)
+credentials.py
+
+# Raw downloads and the SQLite database: the notebooks rebuild them
+data/
+
+# Python / OS / editor files
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+.Rhistory
+~$*

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Group 11 – Collateral risk for Chilean auto lenders</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  :root {
+    --blue: #257de0; --orange: #f47230; --aqua: #00b894; --gray: #6b6b6b;
+    --ink: #191919; --ink-2: #555; --rule: #e3e3e3; --tint: #f4f7fb;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); }
+  .slide { width: 13.333in; height: 7.5in; padding: 0.55in 0.7in 0.45in; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+  .slide:last-child { page-break-after: auto; }
+  h1 { font-size: 40px; line-height: 1.12; margin: 0 0 14px; letter-spacing: -0.5px; }
+  h2 { font-size: 29px; margin: 0 0 6px; letter-spacing: -0.3px; }
+  .kicker { font-size: 14px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--blue); font-weight: 700; margin-bottom: 8px; }
+  .sub { font-size: 18px; color: var(--ink-2); margin: 0 0 20px; }
+  p, li { font-size: 18px; line-height: 1.4; }
+  ul { margin: 6px 0 0; padding-left: 22px; }
+  li { margin-bottom: 8px; }
+  .footer { position: absolute; bottom: 0.22in; left: 0.7in; right: 0.7in; display: flex; justify-content: space-between; font-size: 12px; color: #999; border-top: 1px solid var(--rule); padding-top: 6px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+  .cols-3-2 { display: grid; grid-template-columns: 1.55fr 1fr; gap: 30px; align-items: start; }
+  .chart { width: 100%; display: block; }
+  .take { background: var(--tint); border-left: 5px solid var(--blue); padding: 12px 16px; font-size: 18px; line-height: 1.4; margin-top: 12px; }
+  .take.warn { border-left-color: var(--orange); }
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--ink-2); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .hero { font-size: 64px; font-weight: 700; color: var(--blue); line-height: 1; }
+  .hero.orange { color: var(--orange); }
+  .hero-label { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin: 18px 0 8px; }
+  .tile { border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; }
+  .hero-label { font-size: 14px; }
+  .tag { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e8f1fc; color: var(--blue); margin-left: 6px; vertical-align: middle; }
+  .speaker { position: absolute; top: 0.25in; right: 0.7in; font-size: 12px; color: #aaa; }
+  .title-slide { background: linear-gradient(135deg, #0f3d73 0%, #257de0 100%); color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .title-slide h1 { font-size: 50px; color: #fff; max-width: 10.5in; }
+  .title-slide .sub { color: #dbe8f8; font-size: 22px; }
+  .title-slide .names { margin-top: 40px; font-size: 18px; color: #fff; }
+  .small { font-size: 14px; color: var(--ink-2); }
+  .check li { list-style: none; margin-left: -22px; }
+  .check li::before { content: "✓ "; color: var(--aqua); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<!-- 1 -->
+<section class="slide title-slide">
+  <div class="kicker" style="color:#bcd6f5">BUS 32120 · Final project · Group 11</div>
+  <h1>How much will the car be worth when the loan ends?</h1>
+  <p class="sub">Collateral risk for Chilean auto lenders: 27 years of SII appraisals, the Central Bank API, SQL and two models</p>
+  <div class="names">Santiago Tocornal · Fernando Núñez</div>
+</section>
+
+<!-- 2 -->
+<section class="slide">
+  <div class="kicker">Audience and question</div>
+  <h2>For the credit-risk team of an auto-finance company, the car is the collateral</h2>
+  <p class="sub">If the borrower defaults, the lender sells the car. What is it worth at the end of a 48-month loan?</p>
+  <div class="cols">
+    <div>
+      <p><b>Decisions this informs</b></p>
+      <ul>
+        <li>Maximum loan-to-value and down payment</li>
+        <li>Loan term</li>
+        <li>Provisions for expected losses</li>
+      </ul>
+      <p style="margin-top:18px"><b>Midterm rule of thumb:</b> the median car keeps <b>73%</b> of its value after 4 years. Is one number enough?</p>
+    </div>
+    <div>
+      <p><b>Questions</b></p>
+      <ol style="padding-left:22px">
+        <li>Which cars are risky collateral?</li>
+        <li>How much depends on <i>when</i> the loan is written (rates, dollar, inflation, new-car sales)?</li>
+        <li>Can we predict 4-year residual value and flag weak collateral at origination, and can we trust it?</li>
+      </ol>
+    </div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>2</span></div>
+</section>
+
+<!-- 3 -->
+<section class="slide">
+  <div class="kicker">Data</div>
+  <h2>Five sources in a SQLite star schema</h2>
+  <div class="cols-3-2" style="margin-top:14px">
+    <table>
+      <tr><th>Dataset</th><th>Source</th><th>Grain</th></tr>
+      <tr><td><b>Tasación fiscal</b> 2000–2026 (anchor)</td><td>SII, 27 Excel files, scraped with regex</td><td>car × year, 1.25 M rows</td></tr>
+      <tr><td>Dollar, inflation, WTI oil</td><td>Banco Central API</td><td>daily / monthly</td></tr>
+      <tr><td>Consumer-loan rate &gt; 3 years <span class="tag">new</span></td><td>Banco Central API (CMF)</td><td>monthly</td></tr>
+      <tr><td>New-car sales <span class="tag">new</span></td><td>ANAC via Banco Central API</td><td>monthly</td></tr>
+      <tr><td>Brand → origin group <span class="tag">new</span></td><td>built by us (lookup)</td><td>263 brands</td></tr>
+    </table>
+    <div>
+      <p><b>Database</b> (Weeks 7–9)</p>
+      <ul>
+        <li><b>Fact:</b> <code>appraisals</code> (car × year)</li>
+        <li><b>Dimensions:</b> <code>vehicles</code>, <code>brand_origin</code>, <code>macro_yearly</code></li>
+        <li><b>Loan table built in SQL:</b> each car at age 1 (loan starts) joined to itself at age 5 (loan ends), plus attributes and macro conditions at origination</li>
+        <li><b>40,361 loans</b>, written 2000–2022</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>3</span></div>
+</section>
+
+<!-- 4 -->
+<section class="slide">
+  <div class="kicker">Data quality · trust but verify</div>
+  <h2>We checked the data before modeling, often two ways</h2>
+  <img class="chart" src="img/administrative.png" alt="Administrative values by age and appraisal by body type" style="max-height:300px; width:auto; margin:6px auto 4px;">
+  <div>
+      <ul class="check" style="columns:2; column-gap:40px; font-size:16px">
+        <li>0 values lost converting text to numbers; 0 duplicated car-years</li>
+        <li>2019 code change: 21,474 old→new codes, one-to-one</li>
+        <li>Labels unified (<i>BENC → Bencina</i>, <i>DIES → Diésel</i>) with dictionaries + <code>map</code></li>
+        <li>Outlier isolated: Koenigsegg Jesko, CLP 2,648 M</li>
+        <li>Administrative values: 24% of appraisals of cars &gt; 30 years old → keep ages 1–20</li>
+        <li>Year-over-year change: SQL <code>LAG()</code> = pandas <code>merge</code>, 0 differences</li>
+        <li>Loan-table joins: 40,361 rows before and after (no fan-out)</li>
+      </ul>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>4</span></div>
+</section>
+
+<!-- 5 -->
+<section class="slide">
+  <div class="kicker">Finding 1</div>
+  <h2>When the loan is written matters more than which car</h2>
+  <img class="chart" src="img/cohorts.png" alt="Value kept after 4 years by origination year" style="max-height:380px; width:auto; margin:4px auto 0;">
+  <div class="tiles" style="margin-top:4px">
+    <div class="tile"><div class="hero" style="color:var(--ink)">~57%</div><div class="hero-label">kept by loans written in 2003–05 (78–94% ended as weak collateral)</div></div>
+    <div class="tile"><div class="hero" style="color:var(--ink)">93%</div><div class="hero-label">kept by loans written in 2020, which ended in the 2022–24 used-car boom</div></div>
+    <div class="tile"><div class="hero" style="color:var(--ink)">±10 pp</div><div class="hero-label">spread of 80% of cars within a single year</div></div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>5</span></div>
+</section>
+
+<!-- 6 -->
+<section class="slide">
+  <div class="kicker">Finding 2</div>
+  <h2>The car still moves the outcome by a few points</h2>
+  <p class="sub">Each car compared with the median car financed the same year (pp)</p>
+  <img class="chart" src="img/segments.png" alt="Value kept vs. cohort by body type, brand origin and price" style="max-height:255px; width:auto; margin:0 auto;">
+  <div class="tiles" style="margin-top:8px">
+    <div class="tile"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-2);font-weight:700;margin-bottom:4px">Price (all cars)</div><table style="font-size:16px"><tr><td style="border:0;padding:3px 0">Cheapest 20%</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--blue)">+3.0 pp</td></tr><tr><td style="border:0;padding:3px 0">Priciest 20%</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--orange)">−3.8 pp</td></tr></table></div>
+    <div class="tile"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-2);font-weight:700;margin-bottom:4px">Best brands (SQL query 11)</div><table style="font-size:16px"><tr><td style="border:0;padding:3px 0">Suzuki</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--blue)">+5.5 pp</td></tr><tr><td style="border:0;padding:3px 0">Kia</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--blue)">+4.6 pp</td></tr><tr><td style="border:0;padding:3px 0">Daihatsu</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--blue)">+3.8 pp</td></tr></table></div>
+    <div class="tile"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.8px;color:var(--ink-2);font-weight:700;margin-bottom:4px">Worst brands (SQL query 11)</div><table style="font-size:16px"><tr><td style="border:0;padding:3px 0">Jaguar</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--orange)">−6.2 pp</td></tr><tr><td style="border:0;padding:3px 0">Chrysler</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--orange)">−4.9 pp</td></tr><tr><td style="border:0;padding:3px 0">Volvo</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--orange)">−4.3 pp</td></tr><tr><td style="border:0;padding:3px 0">BMW</td><td class="num" style="border:0;padding:3px 0;font-weight:700;color:var(--orange)">−3.8 pp</td></tr></table></div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>6</span></div>
+</section>
+
+<!-- 7 -->
+<section class="slide">
+  <div class="kicker">Finding 3 · the new datasets</div>
+  <h2>High interest rates at origination go with weaker collateral</h2>
+  <p class="sub" style="margin-bottom:8px">Each dot is the loans written in one year. Height = value kept after 4 years. Left to right = a condition the lender can see on day one.</p>
+  <img class="chart" src="img/macro.png" alt="Cohort retention vs macro conditions at origination" style="margin-bottom:10px">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px">
+    <div class="tile" style="padding:10px 14px;"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-2);font-weight:700">Dollar vs. 5-year average</div><div style="font-size:30px;font-weight:700;line-height:1.2;color:var(--ink)">r = +0.30</div><div style="font-size:15px;line-height:1.3;margin-top:2px">Weak peso goes with slightly better retention. <b>Weak link.</b></div></div>
+    <div class="tile" style="padding:10px 14px;border:2px solid var(--ink);"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-2);font-weight:700">Consumer-loan rate</div><div style="font-size:30px;font-weight:700;line-height:1.2;color:var(--ink)">r = −0.50</div><div style="font-size:15px;line-height:1.3;margin-top:2px">High rates go with weaker collateral. <b>Clearest link.</b></div></div>
+    <div class="tile" style="padding:10px 14px;"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-2);font-weight:700">Inflation at the start</div><div style="font-size:30px;font-weight:700;line-height:1.2;color:var(--ink)">r = +0.06</div><div style="font-size:15px;line-height:1.3;margin-top:2px">No pattern. <b>No link.</b></div></div>
+    <div class="tile" style="padding:10px 14px;"><div style="font-size:13px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-2);font-weight:700">New-car sales growth</div><div style="font-size:30px;font-weight:700;line-height:1.2;color:var(--ink)">r = −0.57</div><div style="font-size:15px;line-height:1.3;margin-top:2px">More new cars go with weaker collateral. <b>Only 12 years of data.</b></div></div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>7</span></div>
+</section>
+
+<!-- 8 -->
+<section class="slide">
+  <div class="kicker">From findings to models</div>
+  <h2>What the models know on the day the loan is written</h2>
+  <p class="sub">We only use what a lender can see on day one, so the models could be used for real decisions.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;margin-top:6px">
+    <div class="tile" style="border-top:5px solid var(--blue)"><div style="font-size:15px;font-weight:700;margin-bottom:4px">About the car</div><ul style="font-size:16px;margin-top:2px"><li>Price compared with other cars financed the same year</li><li>Body type (SUV, hatchback, sedan, pickup…)</li><li>Brand origin (Japanese, Korean, Chinese, American, European…)</li><li>Automatic or manual; diesel or gasoline</li></ul></div>
+    <div class="tile" style="border-top:5px solid var(--orange)"><div style="font-size:15px;font-weight:700;margin-bottom:4px">About the economy</div><ul style="font-size:16px;margin-top:2px"><li>Consumer-loan rate</li><li>Dollar vs. its 5-year average (is the peso weak?)</li><li>Inflation</li></ul></div>
+    <div class="tile" style="border-top:5px solid var(--gray)"><div style="font-size:15px;font-weight:700;margin-bottom:4px">What we predict</div><ul style="font-size:16px;margin-top:2px"><li><b>Model 1:</b> the % of its value the car keeps after 4 years</li><li><b>Model 2:</b> will the loan end with weak collateral? (yes / no)</li></ul></div>
+  </div>
+  <div class="take" style="margin-top:16px">Several inputs are new columns we built: price compared with the same-year market, dollar vs. its 5-year average, brand-origin groups and yes/no flags. We left out engine size because it says the same as price.</div>
+  <p class="small" style="margin-top:12px">Each model is fitted on 70% of the car models and tested on the other 30%, which it has never seen.</p>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>8</span></div>
+</section>
+
+<!-- 9 -->
+<section class="slide">
+  <div class="kicker">Model 1 · predicting how much value a car keeps</div>
+  <h2>Adding the economy at the time of the loan more than quadruples what we can explain</h2>
+  <div class="tiles">
+    <div class="tile"><div class="hero" style="color:var(--gray)">11.6 pp</div><div class="hero-label"><b>Baseline:</b> give every car the average. Typical miss, in percentage points of value kept.</div></div>
+    <div class="tile"><div class="hero">10%</div><div class="hero-label"><b>Car features only</b> (price, brand, body type). Share of the differences between loans explained. Typical miss: 11.1 pp.</div></div>
+    <div class="tile"><div class="hero orange">42%</div><div class="hero-label"><b>Car + economy when the loan is written.</b> Typical miss falls to 8.9 pp.</div></div>
+  </div>
+  <div class="cols" style="gap:30px; margin-top:6px">
+    <div>
+      <p><b>What pushes the value kept down</b></p>
+      <ul>
+        <li>A <b>high consumer-loan rate</b> when the loan is written (the biggest effect)</li>
+        <li>A car that is <b>expensive</b> compared with other cars that year</li>
+        <li><b>Chinese</b> and <b>European mass-market</b> brands, compared with Japanese ones</li>
+      </ul>
+    </div>
+    <div>
+      <div class="take" style="margin-top:0">The economy at the start of the loan explains much more than the car does. The model is a <b>linear regression</b>, tested on car models it had never seen.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>9</span></div>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="kicker">Model 2 · flagging loans likely to end with weak collateral</div>
+  <h2>The model catches about two out of three weak loans</h2>
+  <p class="sub" style="margin-bottom:6px">Weak collateral = the car keeps less than 65% of its value after 4 years. This line is our assumption; a lender would set its own.</p>
+  <div class="tiles">
+    <div class="tile"><div class="hero" style="color:var(--gray)">20%</div><div class="hero-label">of the loans in the test are weak</div></div>
+    <div class="tile"><div class="hero">24%</div><div class="hero-label">of loans get flagged by the model</div></div>
+    <div class="tile"><div class="hero orange">65%</div><div class="hero-label">of the weak loans are caught (and 54% of the flagged ones really are weak)</div></div>
+  </div>
+  <ul>
+    <li>"Accuracy" is a poor score here: flagging <b>nobody</b> is already 80% accurate. What matters is how many weak loans we catch.</li>
+    <li>A missed weak loan means a loss when the car is repossessed. A false alarm only means a bigger down payment. So we choose to <b>flag more loans</b> rather than fewer.</li>
+    <li>If we flagged fewer loans (11%), we would catch only 37% of the weak ones.</li>
+  </ul>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>10</span></div>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="kicker">Trust but verify</div>
+  <h2>Would it have worked in real time? Not for the boom.</h2>
+  <div class="cols-3-2" style="margin-top:10px">
+    <img class="chart" src="img/out_of_time.png" alt="Out-of-time test 2017-2022">
+    <div>
+      <p>We trained the model only on loans written in <b>2004–16</b> and tested it on loans written in <b>2017–22</b>:</p>
+      <ul>
+        <li>The typical miss grows from 8.9 to <b>15.3 pp</b></li>
+        <li>It gets 2017 and 2022 about right, but misses <b>2018–21</b>: those cars were sold during the 2021–24 used-car boom</li>
+      </ul>
+      <div class="take warn">Nothing known when those loans were written pointed to the boom. The models are good at <b>ranking</b> cars; the overall <b>level</b> depends on the next four years.</div>
+    </div>
+  </div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>11</span></div>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="kicker">Recommendations</div>
+  <h2>For the credit-risk team</h2>
+  <div class="cols" style="margin-top:12px">
+    <div>
+      <ul>
+        <li><b>Base residual:</b> ~73% after 48 months for a typical car</li>
+        <li><b>Segment haircuts of 3–5 pp</b> for the priciest fifth, Chinese and European mass-market brands; credit for cheap cars, Korean/Japanese brands, hatchbacks</li>
+        <li><b>Brand-level haircuts</b> from the SQL ranking: Suzuki/Kia vs. Jaguar/Volvo/BMW differ by 8–11 pp</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li><b>Scenarios, not one forecast:</b> a stress case like 2003–05 (~57%) and a high-rate case. Don't extrapolate 2020–22: the 2022 cohort is already back to ~73%</li>
+        <li><b>Flag the loans the model marks as weak</b> and ask for a larger down payment</li>
+        <li><b>Update the models every year</b> and test them on the most recent years before using them</li>
+      </ul>
+    </div>
+  </div>
+  <div class="take" style="margin-top:22px">Use the models to <b>rank</b> cars and set <b>relative</b> haircuts; handle the market <b>level</b> with scenarios.</div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>12</span></div>
+</section>
+
+<!-- 13 · Questions -->
+<section class="slide title-slide">
+  <h1>Questions?</h1>
+  <p class="sub">Files: 01 report notebook · 02 SQL queries · 03 appendix · this deck</p>
+  <p class="small" style="color:#dbe8f8;margin-top:6px">Generative AI: we used Claude (Claude Code) as a coding assistant; we checked all results ourselves.</p>
+  <div class="names">Santiago Tocornal · Fernando Núñez · Group 11</div>
+</section>
+
+<!-- Appendix -->
+<section class="slide">
+  <div class="kicker">Appendix</div>
+  <h2>Why 65% for "weak collateral", and why the answer doesn't depend on it</h2>
+  <div class="cols" style="margin-top:8px">
+    <div>
+      <p><b>Why we chose 65%</b></p>
+      <ul>
+        <li>No law or market standard defines "weak collateral", so the line is <b>our assumption</b>. A lender would set its own from its loan-to-value policy and loss data.</li>
+        <li>We read it as an <b>early-warning line</b>, not the point where the lender loses money: a car below it has little cushion left if the borrower stops paying.</li>
+        <li>It flags a workable group: about <b>1 loan in 5</b> (20%).</li>
+      </ul>
+    </div>
+    <div>
+      <p><b>How we checked it</b></p>
+      <ul>
+        <li>We refit the same model with the same inputs, changing only the line from 55% to 75%.</li>
+        <li>If the conclusions held at both ends, the choice of 65% doesn't drive the results.</li>
+      </ul>
+    </div>
+  </div>
+  <table style="margin-top:6px; font-size:15px">
+    <tr><th>Weak = keeps less than</th><th class="num">Loans that are weak</th><th class="num">How well it ranks loans (AUC)</th><th>Higher loan rate</th><th>More expensive car</th><th>Biggest driver</th></tr>
+    <tr><td>55%</td><td class="num">5%</td><td class="num">0.89</td><td>Raises weak risk</td><td>Raises weak risk</td><td>price</td></tr><tr><td>60%</td><td class="num">11%</td><td class="num">0.87</td><td>Raises weak risk</td><td>Raises weak risk</td><td>price</td></tr><tr><td><b>65% (our choice)</b></td><td class="num"><b>20%</b></td><td class="num"><b>0.87</b></td><td>Raises weak risk</td><td>Raises weak risk</td><td><b>price</b></td></tr><tr><td>70%</td><td class="num">34%</td><td class="num">0.86</td><td>Raises weak risk</td><td>Raises weak risk</td><td>loan rate</td></tr><tr><td>75%</td><td class="num">57%</td><td class="num">0.81</td><td>Raises weak risk</td><td>Raises weak risk</td><td>loan rate</td></tr>
+  </table>
+  <div class="take" style="margin-top:6px; font-size:15px; padding:8px 14px">The line only changes <b>how many loans are flagged</b> (5% to 57%). The model ranks loans about equally well (AUC 0.81–0.89; 0.5 = a coin flip, 1 = perfect), and a high loan rate and an expensive car push toward weak collateral at <b>every</b> threshold. The conclusions are the same at 55% and at 75%.</div>
+  <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>Appendix</span></div>
+</section>
+
+</body>
+</html>
