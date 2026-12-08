@@ -287,9 +287,9 @@
     <div>
       <p><b>Why we chose 65%</b></p>
       <ul>
-        <li>No law or market standard defines "weak collateral", so the line is <b>our assumption</b>. A lender would set its own from its loan-to-value policy and loss data.</li>
-        <li>We read it as an <b>early-warning line</b>, not the point where the lender loses money: a car below it has little cushion left if the borrower stops paying.</li>
-        <li>It flags a workable group: about <b>1 loan in 5</b> (20%).</li>
+        <li>We define <b>weak collateral</b> as the <b>worst fifth of loans</b>: the 1 in 5 that kept the least value after 4 years.</li>
+        <li>That cut falls at <b>65%</b>, while the typical car keeps 73%.</li>
+        <li>It is our own assumption, not a market standard. A lender would set its own.</li>
       </ul>
     </div>
     <div>
@@ -301,10 +301,11 @@
     </div>
   </div>
   <table style="margin-top:6px; font-size:15px">
-    <tr><th>Weak = keeps less than</th><th class="num">Loans that are weak</th><th class="num">How well it ranks loans (AUC)</th><th>Higher loan rate</th><th>More expensive car</th><th>Biggest driver</th></tr>
-    <tr><td>55%</td><td class="num">5%</td><td class="num">0.89</td><td>Raises weak risk</td><td>Raises weak risk</td><td>price</td></tr><tr><td>60%</td><td class="num">11%</td><td class="num">0.87</td><td>Raises weak risk</td><td>Raises weak risk</td><td>price</td></tr><tr><td><b>65% (our choice)</b></td><td class="num"><b>20%</b></td><td class="num"><b>0.87</b></td><td>Raises weak risk</td><td>Raises weak risk</td><td><b>price</b></td></tr><tr><td>70%</td><td class="num">34%</td><td class="num">0.86</td><td>Raises weak risk</td><td>Raises weak risk</td><td>loan rate</td></tr><tr><td>75%</td><td class="num">57%</td><td class="num">0.81</td><td>Raises weak risk</td><td>Raises weak risk</td><td>loan rate</td></tr>
+    <tr><th>Weak = keeps less than</th><th class="num">Loans that are weak</th><th class="num">Truly weak among the loans flagged*</th><th>Higher loan rate</th><th>More expensive car</th><th>Biggest driver</th></tr>
+    <tr><td>55%</td><td class="num">5%</td><td class="num">39%</td><td>Raises weak risk</td><td>Raises weak risk</td><td>price</td></tr><tr><td>60%</td><td class="num">11%</td><td class="num">44%</td><td>Raises weak risk</td><td>Raises weak risk</td><td>price</td></tr><tr><td><b>65% (our choice)</b></td><td class="num"><b>20%</b></td><td class="num"><b>58%</b></td><td>Raises weak risk</td><td>Raises weak risk</td><td><b>price</b></td></tr><tr><td>70%</td><td class="num">34%</td><td class="num">69%</td><td>Raises weak risk</td><td>Raises weak risk</td><td>loan rate</td></tr><tr><td>75%</td><td class="num">57%</td><td class="num">78%</td><td>Raises weak risk</td><td>Raises weak risk</td><td>loan rate</td></tr>
   </table>
-  <div class="take" style="margin-top:6px; font-size:15px; padding:8px 14px">The line only changes <b>how many loans are flagged</b> (5% to 57%). The model ranks loans about equally well (AUC 0.81–0.89; 0.5 = a coin flip, 1 = perfect), and a high loan rate and an expensive car push toward weak collateral at <b>every</b> threshold. The conclusions are the same at 55% and at 75%.</div>
+  <p class="small" style="margin:4px 0 0">*We flag the riskiest loans according to the model, as many as there are weak ones. If the model were no better than chance, this column would equal the one before it.</p>
+  <div class="take" style="margin-top:6px; font-size:15px; padding:8px 14px">The line only changes <b>how many loans are flagged</b> (5% to 57%). At every threshold the model finds weak loans far better than chance (58% vs. 20% at 65%), and a high loan rate and an expensive car push toward weak collateral. The conclusions are the same at 55% and at 75%.</div>
   <div class="footer"><span>Group 11 · Collateral risk for Chilean auto lenders</span><span>Appendix</span></div>
 </section>
 
